@@ -11354,7 +11354,7 @@
             this.parseTableProperties(c, result);
             break;
         }
-      return result;
+      return result.sourceRowCount = result.children.length, result;
     }
     parseTableColumns(node) {
       var result = [];
@@ -11797,6 +11797,7 @@
       let setFontSlot = (name, value) => {
         if (!value)
           return;
+        (name === "--docx-ascii-font-family" || name === "--docx-hansi-font-family" || name === "--docx-eastasia-font-family") && (style[name.replace("-font-family", "-source-font-family")] = value);
         let stack = this.wordCompatibleFontStack(value);
         stack.length && (style[name] = stack.join(", "));
       };
@@ -12032,6 +12033,11 @@
         case "altName":
           result.altName = xml.attr(el, "val");
           break;
+        case "pitch": {
+          let value = xml.attr(el, "val");
+          (value === "fixed" || value === "variable" || value === "default") && (result.pitch = value);
+          break;
+        }
         case "sig": {
           let value = xml.attr(el, "usb1");
           /^[0-9a-f]{8}$/i.test(value || "") && (result.unicodeRange1 = parseInt(value, 16)), ["usb0", "usb1", "usb2", "usb3"].every((key) => /^0{8}$/.test(xml.attr(el, key) || "")) && (result.unicodeRangeUnknown = !0);

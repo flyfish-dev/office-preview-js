@@ -25,7 +25,7 @@
 
 ## Overview
 
-October 19 release: progressive DOCX reading, updated DOC layout, legacy XLS pictures and large-sheet interaction. See the [release notes and upgrade checklist](docs/releases/2026-10-19.en.md) and [integration documentation](https://officejs-doc.pages.dev/#release-notes).
+October 22 update: restored mobile PPTX preview height, portrait/landscape fitting and full-height embedded previews. See the [release notes](docs/releases/2026-10-22.en.md), [component upgrade checklist](docs/releases/2026-10-19.en.md) and [integration documentation](https://officejs-doc.pages.dev/#release-notes).
 
 Office Preview JS is the public static distribution of the Flyfish Office Preview product line. This repository contains built browser assets that can be used to evaluate high-fidelity Office document preview in a static hosting environment.
 

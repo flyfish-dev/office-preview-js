@@ -25,7 +25,7 @@
 
 ## 概览
 
-10 月 22 日更新：修复移动端 PPTX 预览高度，完善横竖屏适应和嵌入式全高预览。详见[更新说明](docs/releases/2026-10-22.zh-CN.md)、[组件升级验收说明](docs/releases/2026-10-19.zh-CN.md)及[接入文档](https://officejs-doc.pages.dev/#release-notes)。
+11 月 12 日更新：全量重建 Office 组件，集成 PPTX 公式和移动端适应、DOCX 渲染改进、DOC 渐进挂载及安全补丁。详见[更新说明与组件版本](docs/releases/2026-11-12.zh-CN.md)及[接入文档](https://officejs-doc.pages.dev/#release-notes)。
 
 Office Preview JS 是 Flyfish Office Preview 产品线的公开静态成品仓库。当前仓库包含已经构建好的浏览器端产物，可用于在静态托管环境中评估 Office 文档在线预览效果。
 

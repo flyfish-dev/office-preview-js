@@ -9235,10 +9235,11 @@
       x: percent(-cropLeft / cropWidth),
       y: percent(-cropTop / cropHeight),
       width: percent(1 / cropWidth),
-      height: percent(1 / cropHeight)
-    };
-    (cropLeft || cropTop || cropRight || cropBottom) && (attrs.preserveAspectRatio = "none");
-    let gain = parseVmlNumber(xml_parser_default.attr(el, "gain")), blackLevel = parseVmlNumber(xml_parser_default.attr(el, "blacklevel"));
+      height: percent(1 / cropHeight),
+      // VML imagedata fills the authored shape rectangle. SVG's default
+      // xMidYMid/meet would letterbox non-square logos and picture watermarks.
+      preserveAspectRatio: "none"
+    }, gain = parseVmlNumber(xml_parser_default.attr(el, "gain")), blackLevel = parseVmlNumber(xml_parser_default.attr(el, "blacklevel"));
     return Number.isFinite(gain) && (attrs["data-vml-gain"] = String(gain)), Number.isFinite(blackLevel) && (attrs["data-vml-blacklevel"] = String(blackLevel)), attrs;
   }
   function parseVmlNumber(value) {
@@ -10807,6 +10808,7 @@
             fill: fillStyle.fill ?? "none",
             gradient: fillStyle.gradient,
             stroke: lineStyle.stroke ?? "none",
+            strokeGradient: lineStyle.strokeGradient,
             strokeWidth: lineStyle.strokeWidth ?? "0",
             strokeLinecap: lineStyle.strokeLinecap,
             strokeDasharray: lineStyle.strokeDasharray,
@@ -10832,6 +10834,7 @@
           fill: fillStyle.fill ?? "none",
           gradient: fillStyle.gradient,
           stroke: lineStyle.stroke ?? "none",
+          strokeGradient: lineStyle.strokeGradient,
           strokeWidth: lineStyle.strokeWidth ?? "0",
           strokeLinecap: lineStyle.strokeLinecap,
           strokeDasharray: lineStyle.strokeDasharray,
@@ -10934,13 +10937,13 @@
       let gradFill = xml_parser_default.element(spPr, "gradFill");
       if (gradFill) {
         let stopList = xml_parser_default.element(gradFill, "gsLst"), linear = xml_parser_default.element(gradFill, "lin"), stops = (stopList ? xml_parser_default.elements(stopList, "gs") : []).map((stop) => ({ offset: Math.max(0, Math.min(1, xml_parser_default.floatAttr(stop, "pos", 0) / 1e5)), color: this.parseDmlColor(stop) })).filter((stop) => !!stop.color);
-        if (linear && stops.length >= 2) {
-          let angle = xml_parser_default.floatAttr(linear, "ang", 0) / 6e4, backgroundImage = `linear-gradient(${90 + angle}deg, ${stops.map((stop) => `${stop.color} ${stop.offset * 100}%`).join(", ")})`;
+        if (!xml_parser_default.element(gradFill, "path") && stops.length >= 2) {
+          let angle = linear ? xml_parser_default.floatAttr(linear, "ang", 0) / 6e4 : 0, backgroundImage = `linear-gradient(${90 + angle}deg, ${stops.map((stop) => `${stop.color} ${stop.offset * 100}%`).join(", ")})`;
           return {
             fill: stops[0].color,
             backgroundColor: stops[0].color,
             backgroundImage,
-            gradient: { angle, scaled: xml_parser_default.boolAttr(linear, "scaled", !1), stops },
+            gradient: { angle, scaled: linear ? xml_parser_default.boolAttr(linear, "scaled", !1) : !1, stops },
             explicit: !0
           };
         }
@@ -10986,10 +10989,10 @@
     parseDmlLineStyle(line, defaultWidth = "0.75pt") {
       if (!line || xml_parser_default.element(line, "noFill"))
         return { stroke: "none", strokeWidth: "0", borderType: "none" };
-      let stroke = this.parseDmlColor(xml_parser_default.element(line, "solidFill")) ?? "black", width = xml_parser_default.attr(line, "w") ? this.pt(this.emuToPt(xml_parser_default.floatAttr(line, "w", 0))) : defaultWidth, dash = xml_parser_default.elementAttr(line, "prstDash", "val"), strokeLinecap = this.parseDmlLineCap(xml_parser_default.attr(line, "cap")), strokeDasharray = null, borderType = "solid";
+      let strokeFill = this.parseDmlFillStyle(line), stroke = strokeFill.explicit ? strokeFill.fill : "black", width = xml_parser_default.attr(line, "w") ? this.pt(this.emuToPt(xml_parser_default.floatAttr(line, "w", 0))) : defaultWidth, dash = xml_parser_default.elementAttr(line, "prstDash", "val"), strokeLinecap = this.parseDmlLineCap(xml_parser_default.attr(line, "cap")), strokeDasharray = null, borderType = "solid";
       dash && dash != "solid" && (borderType = "dashed", strokeDasharray = dash == "dot" ? "1 2" : "4 3");
       let markerStart = this.parseDmlLineEndMarker(xml_parser_default.element(line, "headEnd")), markerEnd = this.parseDmlLineEndMarker(xml_parser_default.element(line, "tailEnd"));
-      return { stroke, strokeWidth: width, borderType, strokeDasharray, markerStart, markerEnd, strokeLinecap };
+      return { stroke, strokeGradient: strokeFill.gradient, strokeWidth: width, borderType, strokeDasharray, markerStart, markerEnd, strokeLinecap };
     }
     parseDmlLineCap(value) {
       switch (String(value ?? "").toLowerCase()) {
